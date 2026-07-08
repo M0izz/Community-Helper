@@ -1,21 +1,32 @@
 import React from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Shield, Map as MapIcon, PlusCircle, LogIn, LogOut, Settings, User as UserIcon, Users, TrendingUp, CheckCircle } from 'lucide-react';
+import { NavLink } from 'react-router-dom';
+import { Map as MapIcon, PlusCircle, LogIn, LogOut, Settings, User as UserIcon, Users, TrendingUp, Menu } from 'lucide-react';
 import { auth } from '../config/firebase';
 import { signInWithPopup, GoogleAuthProvider, signOut } from 'firebase/auth';
 
-function SidebarLeft({ user }) {
-  const location = useLocation();
-
+function SidebarLeft({ user, setUser }) {
   const handleGoogleSignIn = () => {
     const provider = new GoogleAuthProvider();
     signInWithPopup(auth, provider).catch(err => {
       console.error("Google Sign In Error:", err);
+      if (err.message.includes("configuration-not-found") || err.code === "auth/configuration-not-found") {
+        if (setUser) {
+          setUser({
+            uid: 'demo-citizen',
+            displayName: 'Demo Citizen',
+            email: 'citizen@localfix.com',
+            photoURL: 'https://api.dicebear.com/7.x/bottts/svg?seed=citizen',
+            isAnonymous: false,
+            isMock: true
+          });
+        }
+      }
     });
   };
 
   const handleSignOut = () => {
     signOut(auth);
+    if (setUser) setUser(null);
   };
 
   const isRealUser = user && !user.isAnonymous;
@@ -32,8 +43,8 @@ function SidebarLeft({ user }) {
   }
   return (
     <aside className="sidebar-left glass-panel animate-fade-in" style={{ animationDelay: '0.1s' }}>
-      <NavLink to="/" className="logo">
-        <div className="flex items-center space-x-3 text-white cursor-pointer" onClick={() => navigate('/app')}>
+      <NavLink to="/app" className="logo">
+        <div className="flex items-center space-x-3 text-white cursor-pointer">
           <Menu className="h-6 w-6 text-yellow-500" />
           <span>Local Fix</span>
         </div>

@@ -7,6 +7,7 @@ import { collection, onSnapshot, query, where, doc, updateDoc, increment } from 
 import { db } from '../config/firebase';
 import { ThumbsUp, Camera } from 'lucide-react';
 import { awardCivicPoints } from '../services/userService';
+import { MOCK_ISSUES } from '../config/mockData';
 
 // Fix for default leaflet marker icon issue in React Leaflet
 import icon from 'leaflet/dist/images/marker-icon.png';
@@ -63,10 +64,11 @@ function MapView({ user }) {
           issuesData.push({ id: doc.id, ...data });
         }
       });
-      setIssues(issuesData);
+      setIssues(issuesData.length > 0 ? issuesData : MOCK_ISSUES);
       setLoading(false);
     }, (error) => {
-      console.error("Error fetching issues:", error);
+      console.warn("Firestore issues load failed (unconfigured database), using mock fallback:", error);
+      setIssues(MOCK_ISSUES);
       setLoading(false);
     });
 

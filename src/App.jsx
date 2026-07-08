@@ -17,12 +17,31 @@ import LandingPage from './components/LandingPage';
 import { AlertTriangle } from 'lucide-react';
 
 function App() {
-  const [user, setUser] = useState(null);
+  const [user, setUserState] = useState(null);
   const [criticalAlerts, setCriticalAlerts] = useState([]);
 
   useEffect(() => {
+    const stored = localStorage.getItem('demo_user');
+    if (stored) {
+      setUserState(JSON.parse(stored));
+    }
+  }, []);
+
+  const setUser = (newUser) => {
+    setUserState(newUser);
+    if (newUser && newUser.isMock) {
+      localStorage.setItem('demo_user', JSON.stringify(newUser));
+    } else {
+      localStorage.removeItem('demo_user');
+    }
+  };
+
+  useEffect(() => {
     const unsubscribeAuth = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
+      const stored = localStorage.getItem('demo_user');
+      if (!stored) {
+        setUserState(currentUser);
+      }
     });
     
     if (!auth.currentUser) {
@@ -32,6 +51,8 @@ function App() {
     const q = query(collection(db, "issues"), where("isCritical", "==", true), where("status", "in", ["reported", "in_progress"]));
     const unsubscribeAlerts = onSnapshot(q, (snapshot) => {
       setCriticalAlerts(snapshot.docs.map(doc => doc.data()));
+    }, (error) => {
+      console.warn("Firestore alerts subscription failed (unconfigured database):", error);
     });
 
     return () => {
@@ -60,13 +81,13 @@ function App() {
               <div className="ambient-orb ambient-orb-2"></div>
 
               <div className="app-layout" style={{ height: criticalAlerts.length > 0 ? 'calc(100vh - 48px)' : '100vh', position: 'relative', zIndex: 1 }}>
-              <SidebarLeft user={user} />
+              <SidebarLeft user={user} setUser={setUser} />
               
               <main className="main-content glass-panel animate-fade-in">
                 <Routes>
                   <Route path="/" element={<MapView user={user} />} />
                   <Route path="report" element={<ReportIssue user={user} />} />
-                  <Route path="admin" element={<AdminDashboard user={user} />} />
+                  <Route path="admin" element={<AdminDashboard user={user} setUser={setUser} />} />
                   <Route path="analytics" element={<AnalyticsDashboard />} />
                   <Route path="profile" element={<UserDashboard user={user} />} />
                   <Route path="communities" element={<Communities user={user} />} />

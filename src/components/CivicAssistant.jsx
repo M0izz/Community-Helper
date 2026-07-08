@@ -35,7 +35,7 @@ function CivicAssistant() {
     setIsLoading(true);
 
     try {
-      const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+      const model = genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
       
       const systemPrompt = `You are LocalAI, a helpful and predictive civic assistant for the Local Fix app. 
         Your goal is to help citizens understand their community data. Keep answers brief (1-3 sentences) and encouraging. 
